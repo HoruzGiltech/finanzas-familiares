@@ -55,12 +55,12 @@ navegador ──> app.vercel.app ──/api/*──> backend.up.railway.app ─�
 
 **Tasas del BCV en Linux** (descubierto al desplegar)
 
-9. El servidor del BCV envía un certificado intermedio equivocado. Windows
-   descarga solo el bueno, pero Linux no, así que en Railway la consulta al BCV
-   fallaba y aparecía "Todavía no hay tasa del BCV". Se guarda ese intermedio
-   (Sectigo DV R36, válido hasta 2036) en `rates/certs/` y se verifica con
-   `certifi` más ese certificado, igual en Windows y en Linux. Sale
-   `truststore`.
+9. Railway no completaba la cadena intermedia del certificado TLS del BCV.
+   El certificado actual está emitido por Sectigo Public Server Authentication
+   CA OV R36 (válido hasta 2036); el intermedio DV R36 que se había guardado no
+   corresponde a ese emisor. Se incluye el intermedio OV R36 en `rates/certs/`
+   y se verifica con `certifi` más ese certificado, tanto en Windows como en
+   Linux. Nunca se desactiva la verificación TLS.
 
 No cambia nada más del comportamiento de la aplicación.
 

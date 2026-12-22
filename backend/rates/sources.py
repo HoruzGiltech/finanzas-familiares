@@ -33,15 +33,13 @@ class SourceError(Exception):
     """No se pudo obtener o entender la tasa."""
 
 
-# El servidor del BCV envía un certificado intermedio equivocado: falta el que
-# firmó el suyo (Sectigo DV R36). Windows lo descarga solo, pero Linux, donde
-# corre en producción, no, y rechaza la conexión (spec 012). Se guarda aquí y
-# se añade a los certificados de siempre: se sigue verificando todo.
-EXTRA_INTERMEDIATE = Path(__file__).parent / "certs" / "sectigo-dv-r36.pem"
+# Railway no completa automáticamente la cadena intermedia actual del BCV.
+# Se añade el emisor correcto al almacén de certifi, manteniendo la validación.
+EXTRA_INTERMEDIATE = Path(__file__).parent / "certs" / "sectigo-ov-r36.pem"
 
 
 class CertificatesAdapter(HTTPAdapter):
-    """Valida con los certificados de certifi más el intermedio que el BCV no envía."""
+    """Valida con los certificados de certifi y el emisor intermedio del BCV."""
 
     def init_poolmanager(self, *args, **kwargs):
         context = ssl.create_default_context(cafile=certifi.where())

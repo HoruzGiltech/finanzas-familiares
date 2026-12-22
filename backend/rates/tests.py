@@ -5,9 +5,10 @@ from pathlib import Path
 from unittest import mock
 from zoneinfo import ZoneInfo
 
+import certifi
 from django.core.cache import cache
 from django.core.management import CommandError, call_command
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from rest_framework.test import APIClient
 
 from accounts.models import Family, User
@@ -83,7 +84,7 @@ class RatesTestCase(TestCase):
         return ExchangeRate.objects.get(date=day, currency__code=code)
 
 
-class BcvPageTests(TestCase):
+class BcvPageTests(SimpleTestCase):
     def test_reads_rates_and_value_date_from_a_saved_copy(self):
         date, values = parse_bcv_page(BCV_PAGE.read_text(encoding="utf-8"))
         self.assertEqual(date, WEDNESDAY)
@@ -95,12 +96,12 @@ class BcvPageTests(TestCase):
             parse_bcv_page("<html><body>Página en mantenimiento</body></html>")
 
     def test_the_missing_bcv_intermediate_certificate_is_loaded(self):
-        # Sin red: solo que el certificado guardado es válido y se añade (spec 012).
-        context = ssl.create_default_context()
+        context = ssl.create_default_context(cafile=certifi.where())
         context.load_verify_locations(cafile=EXTRA_INTERMEDIATE)
         subjects = [dict(item[0] for item in cert["subject"]) for cert in context.get_ca_certs()]
         names = [subject.get("commonName") for subject in subjects]
-        self.assertIn("Sectigo Public Server Authentication CA DV R36", names)
+        self.assertIn("Sectigo Public Server Authentication CA OV R36", names)
+        self.assertIn("Sectigo Public Server Authentication Root R46", names)
 
 
 class TodayRateTests(RatesTestCase):

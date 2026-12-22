@@ -202,6 +202,7 @@ solo esas variables, nunca colores sueltos.
 | 015 | Moneda para ver de la familia | Implementada |
 | 016 | Conservar el monto original en CLP | Implementada |
 | 017 | Conservar el monto original del presupuesto | Implementada |
+| 018 | Conexión TLS confiable al BCV en Railway | Implementada; pendiente de verificar en Railway |
 
 Actualiza la columna "Estado" al escribir, aprobar e implementar cada spec.
 
